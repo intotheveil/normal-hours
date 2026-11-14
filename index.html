@@ -228,6 +228,37 @@
   </script>
   <script src="renpy-pre.js"></script>
   <script async type="text/javascript" src="renpy.js"></script>
+<!-- Normal Hours: phone orientation (injected by tools/publish_web.sh before </body>). -->
+<style>
+  #nh-rotate { display: none; position: fixed; inset: 0; z-index: 1000; background: #07090d;
+    color: #e8decd; font-family: Georgia, serif; text-align: center;
+    flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+  #nh-rotate .t { font-size: 26px; letter-spacing: 0.08em; }
+  #nh-rotate .s { font-size: 16px; color: #d98a3d; }
+  #nh-rotate svg { width: 72px; height: 72px; animation: nh-turn 2.4s ease-in-out infinite; }
+  @keyframes nh-turn { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) and (pointer: coarse) { #nh-rotate { display: flex; } }
+</style>
+<div id="nh-rotate" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#e8decd" stroke-width="1.4"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18.5" x2="13" y2="18.5"/></svg>
+  <div class="t">NORMAL HOURS</div>
+  <div class="s">Turn your phone sideways to play.</div>
+</div>
+<script>
+  // Android: on the first tap, go full screen and hold landscape. iOS ignores this; the card above covers it.
+  (function () {
+    if (!matchMedia('(pointer: coarse)').matches) return;
+    function go() {
+      var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!fs) return;
+      Promise.resolve(fs.call(el)).then(function () {
+        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+      }).catch(function () {});
+    }
+    document.addEventListener('pointerdown', go, { once: true, capture: true });
+  })();
+</script>
+
 </body>
 
 </html>
